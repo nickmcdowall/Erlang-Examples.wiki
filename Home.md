@@ -1,0 +1,1 @@
+Welcome to the Erlang-Examples wiki!
