@@ -61,7 +61,7 @@ Remeber that we register 'client' with the value of the client's process ID, so 
 
 Lets crank up the shell and demonstrate how to interact with the service:
 
-```erlang
+```
 	C:\Dev\Erlang-Examples\src>erl
 	 Eshell V5.9  (abort with ^G)
 	1> c(pricing_service).
@@ -90,20 +90,78 @@ before requesting the price of milk again (the process is still running from ear
 
 Mmm, that's odd... I get the same price as before.. not what I was expecting but after a bit of research I found out that if I specify the module name before a function call Erlang's VM will use the latest version of that module so I update the message_receiver function as follows:
 
-So I add the module name as a prefix when looping back to the _message\_receiver_ function and in front of the _reply\_with\_price\_of_ function [now I have to export the function too since it is being treated like a public function by including the module name prefix]:
+```erlang
+-export([register/1, message_receiver/0, reply_with_price_of/1]).
 
-<script src="https://gist.github.com/2031997.js?file=gistfile1.erl"></script>
+...
+message_receiver() ->
+	receive
+		{price, Item} 	-> pricing_service:reply_with_price_of(Item),
+                                   pricing_service:message_receiver()
+	end.
+...
+```
+Notice that I now need to export the *reply_with_price_of* function since I am treating it like a public function by prefixing it with the module name.  You might be wondering why I have not simply prefixed the looping call to message_receiver and the reason is that the process might be waiting in the receive clause for messages so if the code gets updated it would not get picked up until the second message was sent since the new code would be triggered after the next message was processed.
 
-Now when I update the price and compile the code I get the change hot swapped in for me.. but what if I want to handle more request types to the service, 
-for example a request of the version the service is running on.  
-Then I would need to add the module name as a prefix to all new function calls [and export the functions too even though I don't really want to expose all my internal functions!] - 
-things could soon start getting messy so lets refactor the code and add the ability to return the ?VERSION macro that is defined at the top of the file:
+Now when I repeat the steps from earlier where I update the price of milk and compile the code I get the change reflected immediately - happy days :-).. 
+```
+4> c(pricing_service).
+ {ok,pricing_service}
+5> Service ! {price, milk}.
+ The price of milk is: $1.03
+ {price,milk}
+```
+but we can do better - what if I want to handle further message types such as requests to find what version of the service is on, then I would need to add the module name as a prefix to the new function call that handles the new message type and export the function too (even though I don't really want to expose all my internal functions!).  Things could soon start getting messy so I refactor the code as follows:
 
-<script src="https://gist.github.com/2011970.js?file=message_receiver.erl"></script>
+```erlang
+-module(pricing_service).
+-export([register/1, message_receiver/0, handle/1]).
+-define(VERSION, '2.00').
 
-Now only the _handle_ and _message\_receiver_ functions need to be prefixed with the module name since all message handling is delegated to the handle method so the new code will be triggered by the time any further functions are invoked. 
+register(ClientPid) ->
+	register(client, ClientPid),
+	spawn_link(pricing_service, message_receiver, []).
 
-*Note*: that Erlang has a built in macro _?MODULE_ which can be used instead of the module name - this would save you from having to update the prefixes if you ever change the module name.
+message_receiver()  ->
+	receive
+        Request     -> pricing_service:handle(Request),
+                       pricing_service:message_receiver()
+	end.
+
+handle(Request) -> 
+	case Request of 
+		version           -> reply_with_version();
+		{price, Item}     -> reply_with_price_of(Item)
+	end.
+
+reply_with_version()      ->
+	client ! io:format("Service Version:[~p]~n",[?VERSION]).
+
+reply_with_price_of(Item) ->
+	client ! io:format("The price of ~p is: $~p ~n", [Item, price(Item)]).
+
+price(Item) -> 
+	case Item of
+		tea      -> 2.05;
+		coffee   -> 2.10;
+		milk     -> 1.17;
+		bread    -> 0.50
+	end.
+```
+The service now delegates all messages it receives to the _handle_ function which contains the module prefix to trigger the latest version of the module to be used and we can therefore update this function quite happily without messing around with exports and prefixes. 
+
+So the service now supports messages that request the version number and will return the value of the macro *?VERSION* which is defined at the top of the file (this is basically just a constant value ).
+Requesting the verson would look like this and would work as soon as we compile the new code:
+
+```
+6> Service ! version.
+ Service Version:['2.00']
+ version
+```
+
+
+
+*Note*: that we could use Erlang's built in macro _?MODULE_ which returns the name of the module as the prefix instead of the actual name -this would save you from having to update the prefixes if you ever change the module name.
 
 *Note*: that the Erlang VM will only allow two versions of the module to be loaded at any one time - so if you try compiling the module twice while the process is running you will find that the process gets killed unless it gets updated between the compilations since it would be running on an old version which gets replaced by the two new versions you have since compiled and loaded..  I plan to explore this further in the near future including looking at using timeouts to refresh the code automatically to avoid this scenario.
 
