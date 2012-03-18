@@ -32,14 +32,16 @@ price(Item) ->
 
 The code I have created above is a simple pricing service which accepts requests for prices and returns the corresponding price to the registered client.  The first line declares the module name (which will match the file name) and the second line declares the functions that are publicly visible.  
 
-The first of the two exported functions is the ``link_with`` function which will need to be called first by the client to get the pricing service PID:
+The first of the two exported functions is the ``link_with`` function which will need to be called first by the client to get the pricing service process id (*PID*):
 
 ```erlang
 link_with(ClientPid) ->
 	register(client, ClientPid),
 	spawn_link(pricing_service, message_receiver, []).
 ```
-This function does two things, firstly it accepts an argument which must be the client's process id (PID).  It then registers that *PID* under the name of ``client`` which it will use when sending responses to the client.  Secondly it calls a built in function (*BIF*) ``spawn_link(Module, Function, Args)`` which will create a process starting in the ``message_receiver`` function with no arguments hence the empty list as the third argument.  I have used ``spawn_link`` rather than just ``spawn`` to create the process so that I get notified if the process dies (I'll visit linking/monitoring in another article).  The second argument is the function name of the process to start and it takes no arguments hence the empty list as the third argument.  Finally the *PID* of the spawned process is returned as the result of the function call - which the client will need to send messages to the service.  
+This function does two things, firstly it accepts an argument which must be the client's *PID*.  It then registers that *PID* under the name of ``client`` which it will use when sending responses to the client.  Secondly it calls a built in function (*BIF*) ``spawn_link(Module, Function, Args)`` which will create a process starting in the ``message_receiver`` function with no arguments hence the empty list as the third argument.  Finally the *PID* of the spawned process is returned as the result of the function call - which the client will need to be able to send messages to the service.  
+
+I have used ``spawn_link`` rather than just ``spawn`` to create the process so that I get notified if the process dies (I'll visit linking/monitoring in another article).  
 
 Let's take a closer look at the ``message_receiver`` function that runs when the process is spawned:
 
