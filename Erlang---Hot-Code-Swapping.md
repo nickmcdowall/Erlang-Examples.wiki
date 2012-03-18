@@ -6,9 +6,9 @@ So how does it work?  Well it is fairly straight forward and I will attempt to d
 ###Pricing Service###
 ```erlang
 -module(pricing_service).
--export([register/1, message_receiver/0]).
+-export([link_with/1, message_receiver/0]).
 
-register(ClientPid) ->
+link_with(ClientPid) ->
 	register(client, ClientPid),
 	spawn_link(pricing_service, message_receiver, []).
 
@@ -30,10 +30,10 @@ price(Item) ->
 	end.
 ```
 
-The code I have created above is a simple pricing service which I will run as a process.  The first two lines simply declare the module name (which will match the file name without the .erl postfix) and the functions that are publicly visible.  The first function that is exported is the register function:
+The code I have created above is a simple pricing service which I will run as a process.  The first two lines simply declare the module name (which will match the file name without the .erl postfix) and the functions that are publicly visible.  The first function that is exported is the link_with function:
 
 ```erlang
-register(ClientPid) ->
+link_with(ClientPid) ->
 	register(client, ClientPid),
 	spawn_link(pricing_service, message_receiver, []).
 ```
@@ -66,14 +66,14 @@ Lets crank up the shell and demonstrate how to interact with the service:
 	 Eshell V5.9  (abort with ^G)
 	1> c(pricing_service).
 	 {ok,pricing_service}
-	2> Service = pricing_service:register(self()).
+	2> Service = pricing_service:link_with(self()).
 	 <0.37.0>
 	3> Service ! {price, milk}.
 	 The price of milk is: $0.99
 	 {price,milk}
 ```
 
-So far so good - the *Service* variable stores the process id for me which I need when sending messages to it and when I register I provide my process id _self()_ so that I get the responses in back to the shell process.  Line 3 simply says send to the service process id the message *{price, milk}* and below that you can see the response from the pricing service _The price of milk is: $0.99_
+So far so good - the *Service* variable stores the process id for me which I need when sending messages to it and when I *link_with* the service I provide my process id _self()_ so that I get the responses in back to the shell process.  Line 3 simply says send to the service process id the message *{price, milk}* and below that you can see the response from the pricing service _The price of milk is: $0.99_
 
 ###Code Swapping###
 Now that we have a running process that we can interact with it's about time we started trying out the hot swapping magic.  So I update the price of milk to $1.03 and recompile the code 
@@ -91,7 +91,7 @@ before requesting the price of milk again (the process is still running from ear
 Mmm, that's odd... I get the same price as before.. not what I was expecting but after a bit of research I found out that if I specify the module name before a function call Erlang's VM will use the latest version of that module so I update the message_receiver function as follows:
 
 ```erlang
--export([register/1, message_receiver/0, reply_with_price_of/1]).
+-export([link_with/1, message_receiver/0, reply_with_price_of/1]).
 
 ...
 message_receiver() ->
@@ -115,10 +115,10 @@ but we can do better - what if I want to handle further message types such as re
 
 ```erlang
 -module(pricing_service).
--export([register/1, message_receiver/0, handle/1]).
+-export([link_with/1, message_receiver/0, handle/1]).
 -define(VERSION, '2.00').
 
-register(ClientPid) ->
+link_with(ClientPid) ->
 	register(client, ClientPid),
 	spawn_link(pricing_service, message_receiver, []).
 
