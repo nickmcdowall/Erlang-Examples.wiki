@@ -50,16 +50,16 @@ message_receiver() ->
                                    message_receiver()
 	end.
 ```
-The *receive* clause will cause the process to go and check its inbox for messages - waiting there until it does receive a message.  Upon receiving a message it will use pattern matching to decide how to deal with the message.  In this case only messages containing {price, Item} where Item is a variable will be processed. Finally after processing the message a looping call back to the function *message_receiver* is called so that the process will wait for its next message.
+The *receive* clause will cause the process to go and check its inbox for messages - waiting there until it does receive a message.  Upon receiving a message it will use pattern matching to decide how to deal with the message.  In this case only messages containing {price, Item} where Item is a variable will be processed. Finally after processing the message a looping call back to the function ``message_receiver`` is called so that the process will wait for its next message.
 
-The response is constructed and sent in the *reply_with_price_of* function:
+The response is constructed and sent in the ``reply_with_price_of`` function:
 ```erlang
 reply_with_price_of(Item) ->
 	client ! io:format("The price of ~p is: $~p ~n", [Item, price(Item)]).
 ```
-Remember that we register the client's *PID* under the name ``client`` when the ``link_with`` function gets called and here we can see how the response is sent back to the client using the registered name.  Another BIF is used to format a response string that will be returned to the client - ``io:format(String, Arguments)`` and the second argument is the result of the  ``price`` function call which gives us the price of Item.
+Remember that we register the client's *PID* under the name ``client`` when the ``link_with`` function gets called and here we can see how the response is sent back to the client using the registered name.  Another *BIF* is used to format a response string that will be returned to the client - ``io:format(String, Arguments)`` and the second argument is the result of the  ``price`` function call which gives us the price of Item.
 
-Lets crank up the shell and demonstrate how to interact with the pricing service:
+Lets crank up the shell to compile the service and demonstrate how to send it a message:
 ```
 	C:\Dev\Erlang-Examples\src>erl
 	 Eshell V5.9  (abort with ^G)
@@ -87,9 +87,9 @@ then request the price of milk again (the process is still running from earlier 
 	 {price,milk}
 ```
 
-Mmm, that's odd... I get the same price as before.. not what I was expecting but after a bit of research I found out that if I specify the module name before a function call Erlang's VM will use the latest version of that module otherwise it will use the current version.
+Mmm, that's odd... I get the same price as before.. not what I was expecting but after a bit of research I found out that I need to specify the module name as a prefix to a function call in order to trigger the latest version of that module otherwise it will use the current version of the code.
 
-I update the ``message_receiver`` function as follows:
+I then update the ``message_receiver`` function as follows:
 
 ```erlang
 -export([link_with/1, message_receiver/0, reply_with_price_of/1]).
