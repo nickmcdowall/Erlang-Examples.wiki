@@ -39,7 +39,7 @@ link_with(ClientPid) ->
 	register(client, ClientPid),
 	spawn_link(pricing_service, message_receiver, []).
 ```
-This function does two things, firstly it accepts an argument which must be the client's process id (PID).  It then registers that PID under the name of ``client`` which it will use when sending responses to the client.  Secondly it calls a built in function (*BIF*) ``spawn_link(Module, Function, Args)`` which will create a process starting in the ``message_receiver`` function with no arguments hence the empty list as the third argument.  I have used ``spawn_link`` rather than just ``spawn`` to create the process so that I get notified if the process dies (I'll visit linking/monitoring in another article).  The second argument is the function name of the process to start and it takes no arguments hence the empty list as the third argument.  Finally the PID of the spawned process is returned as the result of the function call - which the client will need to send messages to the service.  
+This function does two things, firstly it accepts an argument which must be the client's process id (PID).  It then registers that *PID* under the name of ``client`` which it will use when sending responses to the client.  Secondly it calls a built in function (*BIF*) ``spawn_link(Module, Function, Args)`` which will create a process starting in the ``message_receiver`` function with no arguments hence the empty list as the third argument.  I have used ``spawn_link`` rather than just ``spawn`` to create the process so that I get notified if the process dies (I'll visit linking/monitoring in another article).  The second argument is the function name of the process to start and it takes no arguments hence the empty list as the third argument.  Finally the *PID* of the spawned process is returned as the result of the function call - which the client will need to send messages to the service.  
 
 Let's take a closer look at the ``message_receiver`` function that runs when the process is spawned:
 
@@ -50,7 +50,7 @@ message_receiver() ->
                                    message_receiver()
 	end.
 ```
-The *receive* clause will cause the process to go and check its inbox for messages - waiting there until it does receive a message.  Upon receiving a message it will use pattern matching to decide how to deal with the message.  In this case only messages containing {price, Item} where Item is a variable will be processed. Finally after processing the message a looping call back to the function ``message_receiver`` is called so that the process will wait for its next message.
+The ``receive`` clause will cause the process to go and check its inbox for messages - waiting there until it does receive a message.  Upon receiving a message it will use pattern matching to decide how to deal with the message.  In this case only messages containing {price, Item} where Item is a variable will be processed. Finally after processing the message a looping call back to the function ``message_receiver`` is called so that the process will wait for its next message.
 
 The response is constructed and sent in the ``reply_with_price_of`` function:
 ```erlang
