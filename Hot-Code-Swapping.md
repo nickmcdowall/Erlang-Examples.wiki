@@ -1,5 +1,5 @@
 #Hot Code Swapping#
-Wouldn't it be great to be able to upgrade your code or fix bugs without having to bring the whole server or system down?  Well Erlang makes this possible by by supporting hot code swapping - which is just one of the ways that the language lets you build highly available systems with minimal down-time.
+Wouldn't it be great to be able to upgrade your code or fix bugs without having to bring the whole server or system down?  Well Erlang makes this possible by supporting hot code swapping - which is just one of the ways that the language lets you build highly available systems with minimal down-time.
 
 So how does it work?  Well it is pretty straight forward and I will attempt to demonstrate how it works by using a simplistic example:
 
