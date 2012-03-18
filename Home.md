@@ -1,4 +1,4 @@
-# Erlang-Examples
+# Erlang
 
 ### Getting Started
 [Setting up Eclipse](https://github.com/nickmcdowall/Erlang-Examples/wiki/Eclipse Setup)
