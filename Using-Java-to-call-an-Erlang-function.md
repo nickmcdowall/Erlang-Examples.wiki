@@ -1,4 +1,3 @@
-
 Create an Erlang module with a function that will be invoked by Java:
 
 ```erlang
@@ -35,21 +34,8 @@ Compile the translator module:
 Create a Java class that will connect to the Erlang node and invoke the function.  You will need to add the JInterface library that ships with an Erlang OTP distribution to the build path.  This can be found under the lib folder (e.g. C:\Program Files\erl5.9.1\lib\jinterface-1.5.6\priv\OtpErlang.jar).  Here is a JUnit test that calls the running erlang node:
 
 ```java
-import static org.junit.Assert.assertTrue;
-
-import java.io.IOException;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import com.ericsson.otp.erlang.OtpAuthException;
-import com.ericsson.otp.erlang.OtpConnection;
-import com.ericsson.otp.erlang.OtpErlangAtom;
-import com.ericsson.otp.erlang.OtpErlangDecodeException;
-import com.ericsson.otp.erlang.OtpErlangExit;
-import com.ericsson.otp.erlang.OtpErlangObject;
-import com.ericsson.otp.erlang.OtpPeer;
 import com.ericsson.otp.erlang.OtpSelf;
+...
 
 public class TranslatorTest {
 
@@ -79,7 +65,6 @@ public class TranslatorTest {
 				new OtpErlangAtom(language) 
 		};
 	}
-
 }
 ```
 
