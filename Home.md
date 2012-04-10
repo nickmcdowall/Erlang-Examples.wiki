@@ -5,4 +5,4 @@
 
 ### Articles:
 * [Hot Code Swapping](https://github.com/nickmcdowall/Erlang-Examples/wiki/Hot-Code-Swapping)
-* [Using Java to call an Erlang function](https://github.com/nickmcdowall/Erlang-Examples/wiki/Java-Calling-Erlang-Function)
+* [Using Java to call an Erlang function](https://github.com/nickmcdowall/Erlang-Examples/wiki/Using-Java-to-call-an-Erlang-function)
