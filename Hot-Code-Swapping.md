@@ -1,9 +1,9 @@
-#Hot Code Swapping#
+# Hot Code Swapping 
 Wouldn't it be great to be able to upgrade your code or fix bugs without having to bring the whole server or system down?  Well Erlang makes this possible by supporting hot code swapping - which is just one of the ways that the language lets you build highly available systems with minimal down-time.
 
 So how does it work?  Well it is pretty straight forward and I will attempt to demonstrate how it works by using a simplistic example:
 
-###Pricing Service###
+### Pricing Service
 ```erlang
 -module(pricing_service).
 -export([link_with/1, message_receiver/0]).
@@ -76,7 +76,7 @@ Lets crank up the shell to compile the service and demonstrate how to send it a 
 
 So far so good - the ``Service`` variable stores the process id of the pricing service which I will need when sending messages to it.  I also provide the shell *PID* when calling ``link_with`` by using the *BIF* ``self()`` so that I get the responses in the shell process.  On line 3 I send the message ``{price, milk}`` to the service and below that you can see the response from the pricing service: _The price of milk is: $0.99_
 
-###Code Swapping###
+### Code Swapping
 Now that we have a running process that we can interact with it's about time we started trying out some hot swapping magic.  So I update the price of milk to $1.03 and recompile the code:
 ```
 	4> c(pricing_service).
